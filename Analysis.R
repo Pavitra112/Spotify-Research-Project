@@ -26,3 +26,16 @@ sum(is.na(spotify))
 
 # Number of duplicate rows
 sum(duplicated(spotify))
+research_data <- spotify %>%
+  select(Danceability, Popularity) %>%
+  drop_na()
+
+summary(research_data)
+research_data %>%
+  summarise(
+    Sample_Size = n(),
+    Mean_Danceability = mean(Danceability),
+    SD_Danceability = sd(Danceability),
+    Mean_Popularity = mean(Popularity),
+    SD_Popularity = sd(Popularity)
+  )
