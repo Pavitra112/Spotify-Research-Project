@@ -17,3 +17,12 @@ glimpse(spotify)
 
 # Generate descriptive summaries
 summary(spotify)
+
+# Missing values in each column
+colSums(is.na(spotify))
+
+# Total missing values
+sum(is.na(spotify))
+
+# Number of duplicate rows
+sum(duplicated(spotify))
