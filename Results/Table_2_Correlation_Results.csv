@@ -1,0 +1,3 @@
+Test,Sample_Size,Correlation,Test_Statistic,Degrees_of_Freedom,P_Value,CI_Lower,CI_Upper,Significance_Level,Decision
+Pearson correlation,1994,0.14434428108077815,6.51053035916863,1992,9.451173464281194e-11,0.10108795866628593,0.18705588850584115,0.05,Reject H0
+Spearman correlation,1994,0.1327746978988151,1145924599.859255,NA,2.6553153073795604e-9,NA,NA,0.05,Reject H0
