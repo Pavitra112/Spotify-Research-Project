@@ -75,6 +75,7 @@ outlier_summary <- long_data %>% group_by(Variable) %>%
 Outlier_Percentage = Outliers / n() * 100, .groups = "drop")
 print(outlier_summary, width = Inf)
 write_csv(outlier_summary, "Results/Outlier_Summary.csv")
+
 # Figure 5: Normal Q-Q plots
 qq_plot <- ggplot(long_data, aes(sample = Score, colour = Variable)) +stat_qq(alpha = 0.6, size = 1.5) +stat_qq_line(colour = "#D62728", linewidth = 1) +facet_wrap(~ Variable, scales = "free_y") +
 scale_colour_manual(values = feature_colours) +labs(title = "Normal Q-Q Plots of Selected Variables",
@@ -104,6 +105,7 @@ r_squared <- unname(pearson_result$estimate)^2
 print(r_squared)
 print(r_squared * 100)
 print(round(cor(research_data, method = "pearson"), 4))
+
 # 7. Statistical hypothesis testing
 # H0: Population Pearson correlation equals zero.
 # H1: Population Pearson correlation does not equal zero.
@@ -111,3 +113,18 @@ pearson_result <- cor.test(research_data$Danceability,research_data$Popularity, 
 spearman_result <- cor.test(research_data$Danceability,research_data$Popularity, method = "spearman",alternative = "two.sided", exact = FALSE)
 print(pearson_result)
 print(spearman_result)
+
+# 8. Statistical results table
+statistical_results <- tibble(
+  Test = c("Pearson correlation", "Spearman correlation"),
+  Sample_Size = nrow(research_data),
+  Correlation = c(unname(pearson_result$estimate),unname(spearman_result$estimate)),Test_Statistic = c(unname(pearson_result$statistic),unname(spearman_result$statistic)),
+  Degrees_of_Freedom = c(unname(pearson_result$parameter), NA_real_),
+  P_Value = c(pearson_result$p.value, spearman_result$p.value),
+  CI_Lower = c(pearson_result$conf.int[1], NA_real_),
+  CI_Upper = c(pearson_result$conf.int[2], NA_real_),
+  Significance_Level = alpha) %>%
+  mutate(Decision = if_else(P_Value < alpha,
+    "Reject H0", "Do not reject H0"))
+print(statistical_results, width = Inf)
+write_csv(statistical_results, "Results/Table_2_Correlation_Results.csv")
