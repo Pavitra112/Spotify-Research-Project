@@ -99,7 +99,11 @@ geom_smooth(method = "loess", formula = y ~ x,se = FALSE, colour = "#1DB954", li
     x = "Fitted Popularity Score", y = "Residual (Score Points)",
     caption = paste0(source_text,". Red: zero reference; green: LOESS trend."))
 save_figure(residual_plot, "Figure_6_Residual_Plot")
-
+Coefficient of determination and correlation matrix
+r_squared <- unname(pearson_result$estimate)^2
+print(r_squared)
+print(r_squared * 100)
+print(round(cor(research_data, method = "pearson"), 4))
 # 7. Statistical hypothesis testing
 # H0: Population Pearson correlation equals zero.
 # H1: Population Pearson correlation does not equal zero.
