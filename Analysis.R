@@ -46,3 +46,19 @@ save_figure <- function(plot, filename, w = 9, h = 6) { print(plot)
 # Figure 1: Scatter plot with linear regression
 scatter_plot <- ggplot(research_data,aes(Danceability, Popularity)) + geom_point(aes(colour = "Music tracks"), alpha = 0.4, size = 1.8) + geom_smooth(aes(colour = "Linear regression"), method = "lm", formula = y ~ x, se = TRUE, level = 0.95,fill = "#A8D5BA", linewidth = 1.2) +scale_colour_manual(name = "Legend", values = c("Music tracks" = "#1DB954", "Linear regression" = "#17365D")) + labs(title = "Relationship Between Danceability and Popularity",subtitle = paste("Sample size:", nrow(research_data)), x = "Danceability Score (0–100)", y = "Popularity Score (0–100)",caption = paste0(source_text, ". Shaded area: 95% confidence interval.")) + theme(legend.position = "bottom")
 save_figure(scatter_plot, "Figure_1_Scatter_Plot", 10)
+# Figures 2 and 3: Histograms with mean and median
+create_histogram <- function(variable, colour) {
+  m <- mean(research_data[[variable]])
+  md <- median(research_data[[variable]])
+ggplot(research_data, aes(x = .data[[variable]])) + 
+  geom_histogram(binwidth = 5, boundary = 0,fill = colour, colour = "white", alpha = 0.85) + 
+  geom_vline(aes(xintercept = m, colour = "Mean"), linewidth = 1, linetype = "dashed") + 
+  geom_vline(aes(xintercept = md, colour = "Median"),linewidth = 1, linetype = "dotted") + 
+  scale_colour_manual(name = "Statistics", values = stat_colours) + 
+  labs(title = paste("Distribution of", variable, "Scores"), 
+       subtitle = paste("Mean =", round(m, 2), "| Median =", md),x = paste(variable, "Score (0–100)"), y = "Frequency (Number of Tracks)", caption = source_text) +
+  theme(legend.position = "bottom")}
+danceability_histogram <- create_histogram("Danceability", "#1DB954")
+popularity_histogram <- create_histogram("Popularity", "#4472C4")
+save_figure(danceability_histogram, "Figure_2_Danceability_Histogram")
+save_figure(popularity_histogram, "Figure_3_Popularity_Histogram")
