@@ -75,3 +75,16 @@ outlier_summary <- long_data %>% group_by(Variable) %>%
 Outlier_Percentage = Outliers / n() * 100, .groups = "drop")
 print(outlier_summary, width = Inf)
 write_csv(outlier_summary, "Results/Outlier_Summary.csv")
+# Figure 5: Normal Q-Q plots
+qq_plot <- ggplot(long_data, aes(sample = Score, colour = Variable)) +stat_qq(alpha = 0.6, size = 1.5) +stat_qq_line(colour = "#D62728", linewidth = 1) +facet_wrap(~ Variable, scales = "free_y") +
+scale_colour_manual(values = feature_colours) +labs(title = "Normal Q-Q Plots of Selected Variables",
+subtitle = "Assessment of distributional characteristics",x = "Theoretical Normal Quantiles", y = "Observed Score Quantiles",colour = "Variable", caption = source_text) + theme(legend.position = "bottom", strip.text = element_text(face = "bold", size = 12))
+save_figure(qq_plot, "Figure_5_QQ_Plots", 10, 5)
+
+# Calculate moment-based skewness
+calculate_skewness <- function(x) {
+  x <- x[!is.na(x)]
+mean((x - mean(x))^3) / mean((x - mean(x))^2)^(3/2)}
+skewness_summary <- long_data %>% group_by(Variable) %>%
+  summarise(Skewness = calculate_skewness(Score), .groups = "drop")
+print(skewness_summary)
