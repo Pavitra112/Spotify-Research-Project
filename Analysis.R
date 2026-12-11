@@ -150,7 +150,7 @@ cat("\n===== ANALYSIS COMPLETED =====\n")
 
 system2(
   "Rscript",
-  args = "Report.R",
+  args = "Analysis.R",
   stdout = "Report.log",
   stderr = "Report.log"
 )
