@@ -88,3 +88,22 @@ mean((x - mean(x))^3) / mean((x - mean(x))^2)^(3/2)}
 skewness_summary <- long_data %>% group_by(Variable) %>%
   summarise(Skewness = calculate_skewness(Score), .groups = "drop")
 print(skewness_summary)
+
+# Figure 6: Residual plot
+linear_model <- lm(Popularity ~ Danceability, data = research_data)
+residual_data <- research_data %>%
+  mutate(Fitted = fitted(linear_model), Residual = residuals(linear_model))
+residual_plot <- ggplot(residual_data, aes(Fitted, Residual)) +geom_point(colour = "#4472C4", alpha = 0.4, size = 1.8) +geom_hline(yintercept = 0, colour = "#D62728",linetype = "dashed", linewidth = 1) +
+geom_smooth(method = "loess", formula = y ~ x,se = FALSE, colour = "#1DB954", linewidth = 1) +
+  labs(title = "Residuals Against Fitted Values",subtitle = "Assessment of linearity and variance patterns",
+    x = "Fitted Popularity Score", y = "Residual (Score Points)",
+    caption = paste0(source_text,". Red: zero reference; green: LOESS trend."))
+save_figure(residual_plot, "Figure_6_Residual_Plot")
+
+# 7. Statistical hypothesis testing
+# H0: Population Pearson correlation equals zero.
+# H1: Population Pearson correlation does not equal zero.
+pearson_result <- cor.test(research_data$Danceability,research_data$Popularity, method = "pearson", alternative = "two.sided", conf.level = 0.95)
+spearman_result <- cor.test(research_data$Danceability,research_data$Popularity, method = "spearman",alternative = "two.sided", exact = FALSE)
+print(pearson_result)
+print(spearman_result)
