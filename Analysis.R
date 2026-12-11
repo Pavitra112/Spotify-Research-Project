@@ -46,6 +46,7 @@ save_figure <- function(plot, filename, w = 9, h = 6) { print(plot)
 # Figure 1: Scatter plot with linear regression
 scatter_plot <- ggplot(research_data,aes(Danceability, Popularity)) + geom_point(aes(colour = "Music tracks"), alpha = 0.4, size = 1.8) + geom_smooth(aes(colour = "Linear regression"), method = "lm", formula = y ~ x, se = TRUE, level = 0.95,fill = "#A8D5BA", linewidth = 1.2) +scale_colour_manual(name = "Legend", values = c("Music tracks" = "#1DB954", "Linear regression" = "#17365D")) + labs(title = "Relationship Between Danceability and Popularity",subtitle = paste("Sample size:", nrow(research_data)), x = "Danceability Score (0–100)", y = "Popularity Score (0–100)",caption = paste0(source_text, ". Shaded area: 95% confidence interval.")) + theme(legend.position = "bottom")
 save_figure(scatter_plot, "Figure_1_Scatter_Plot", 10)
+
 # Figures 2 and 3: Histograms with mean and median
 create_histogram <- function(variable, colour) {
   m <- mean(research_data[[variable]])
@@ -62,3 +63,15 @@ danceability_histogram <- create_histogram("Danceability", "#1DB954")
 popularity_histogram <- create_histogram("Popularity", "#4472C4")
 save_figure(danceability_histogram, "Figure_2_Danceability_Histogram")
 save_figure(popularity_histogram, "Figure_3_Popularity_Histogram")
+
+# Figure 4: Comparative box plots
+box_plot <- ggplot(long_data, aes(Variable, Score, fill = Variable)) + geom_boxplot(width = 0.45, alpha = 0.8, outlier.colour = "#D62728", outlier.shape = 16, outlier.size = 2) + stat_summary(fun = mean, geom = "point", shape = 18, size = 3, colour = "black") +scale_fill_manual(values = feature_colours) +
+  labs(title = "Comparison of Danceability and Popularity",subtitle = "Distribution, median and potential outliers",x = "Musical Feature", y = "Score (0–100)", fill = "Variable",caption = paste0(source_text, ". Black diamonds represent means; red points represent potential outliers.")) +theme(legend.position = "bottom")
+save_figure(box_plot, "Figure_4_Boxplots")
+
+# 6. Potential outlier assessment using the IQR method
+outlier_summary <- long_data %>% group_by(Variable) %>%
+  summarise(Q1 = quantile(Score, 0.25), Q3 = quantile(Score, 0.75),IQR = Q3 - Q1, Lower_Bound = Q1 - 1.5 * IQR,Upper_Bound = Q3 + 1.5 * IQR,Outliers = sum(Score < Lower_Bound | Score > Upper_Bound),
+Outlier_Percentage = Outliers / n() * 100, .groups = "drop")
+print(outlier_summary, width = Inf)
+write_csv(outlier_summary, "Results/Outlier_Summary.csv")
