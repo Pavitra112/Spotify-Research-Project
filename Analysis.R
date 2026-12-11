@@ -128,3 +128,29 @@ statistical_results <- tibble(
     "Reject H0", "Do not reject H0"))
 print(statistical_results, width = Inf)
 write_csv(statistical_results, "Results/Table_2_Correlation_Results.csv")
+
+
+# 9. Final hypothesis decision
+cat("\n===== HYPOTHESIS TESTING DECISION =====\n")
+cat("Decision:", ifelse(pearson_result$p.value < alpha,
+    "Reject H0", "Do not reject H0"), "\n")
+cat("Sample size:", nrow(research_data), "\n")
+cat("Pearson correlation:", round(pearson_result$estimate, 4), "\n")
+cat("Spearman correlation:", round(spearman_result$estimate, 4), "\n")
+cat("Pearson p-value:", pearson_result$p.value, "\n")
+cat("R-squared:", round(r_squared, 4), "\n")
+cat("Variation accounted for:", round(r_squared * 100, 2), "%\n")
+
+# 10. Software environment and reproducibility
+print(sessionInfo())
+print(citation())
+print(citation("tidyverse"))
+print(citation("ggplot2"))
+cat("\n===== ANALYSIS COMPLETED =====\n")
+
+system2(
+  "Rscript",
+  args = "Report.R",
+  stdout = "Report.log",
+  stderr = "Report.log"
+)
